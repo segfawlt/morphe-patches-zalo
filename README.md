@@ -1,48 +1,74 @@
 # Zalo Tweaks Patches
 
-Ad-free, privacy, and UI decluttering patches for Zalo (`com.zing.zalo`), built for use with Morphe.
+Bộ patch giúp Zalo (`com.zing.zalo`) sạch quảng cáo, bảo vệ quyền riêng tư và gọn giao diện, dùng với Morphe.
 
-- **Supported targets:** Zalo `26.11.02` (`261102901`) and `26.11.01` (`261101901`) (`XAPK`/`APKM`, `arm64-v8a`) — all 8 patches use version-safe structural/string fingerprints.
-- **License:** [GPL-3.0](LICENSE)
+- **Phiên bản hỗ trợ:** Zalo `26.11.01` (`261101901`) và `26.11.02` (`261102901`) (`XAPK`/`APKM`, `arm64-v8a`) — cả 8 patch đều dùng nhận diện cấu trúc/chuỗi, an toàn qua các bản cập nhật.
+- **Giấy phép:** [GPL-3.0](LICENSE)
 
-## Add Patch Source
+## Tính năng nổi bật
 
-Add this repository URL to Morphe Manager or build locally:
+| Tính năng | Tác dụng | Nơi bật/tắt | Hiệu lực |
+| --- | --- | --- | --- |
+| **Ẩn trạng thái Đã xem** | Chặn gửi "Đã xem" (chat 1-1 & nhóm), khi tắt sẽ tự đánh dấu đã xem lúc mở lại chat | Biểu tượng mắt trên thanh tiêu đề hoặc Tùy chỉnh Zalo | Ngay lập tức |
+| **Ẩn zStyle OA** | Ẩn tài khoản chính thức `zStyle` khỏi danh sách Tin nhắn | Tùy chỉnh Zalo | Ngay lập tức |
+| **Ẩn Media Box & Business Box** | Ẩn Media Box và Business Box khỏi danh sách Tin nhắn | Tùy chỉnh Zalo | Ngay lập tức |
+| **Ẩn các tab thanh dưới** | Ẩn tab Danh bạ, Khám phá và Nhật ký | Tùy chỉnh Zalo | Khởi động lại app |
+| **Ẩn Zalo Video & thẻ gợi ý** | Tắt tab/tự mở Zalo Video và thu gọn thẻ video/gợi ý OA trên Bảng tin | Tùy chỉnh Zalo | Khởi động lại / Ngay lập tức |
+| **Chặn quảng cáo & telemetry** | Tắt tải quảng cáo, thẻ tài trợ, Crashlytics/analytics/QoS và chặn hơn 45 tên miền quảng cáo | Luôn bật | Luôn bật |
+| **Vượt kiểm tra chữ ký gốc** | Cho phép cài APK đã ký lại mà không bị thoát do kiểm tra toàn vẹn | Luôn bật | Luôn bật |
+
+## Thêm nguồn Patch vào Morphe
+
+[![Add to Morphe](.github/assets/add-to-morphe.svg)](https://github.com/segfawlt/morphe-patches-zalo)
+
+Thêm URL kho lưu trữ này vào Morphe Manager hoặc tự build trên máy:
 
 ```text
 https://github.com/segfawlt/morphe-patches-zalo
 ```
 
-## Patches
+## Danh sách Patch
 
 <!-- PATCHES_START -->
-> **[v1.0.0](https://github.com/segfawlt/morphe-patches-zalo/releases/tag/v1.0.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**8 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+<!-- Generated patch summary block; see below for Standalone vs Companion usage. -->
 
-| # | App | Patches | Version | Package |
-|---|---|---|---|---|
-| 1 | [**Zalo**](PATCHES.md#zalo-comzingzalo) | 8 | `26.11.02`, `26.11.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
+| Patch | Default | Tác dụng |
+| --- | --- | --- |
+| `Bypass native signature check` | On | Quét `libnative_utils.so` (AArch64) để vô hiệu hóa kiểm tra chữ ký gốc và lệnh thoát `System.exit`. |
+| `Zalo Tweaks settings` | On | Thêm mục **Tùy chỉnh Zalo** (song ngữ Việt/Anh) ngay cạnh mục Quyền riêng tư trong Cài đặt Zalo. |
+| `Remove ads and telemetry` | On | Tắt trình tải quảng cáo, Crashlytics/analytics/QoS, thẻ tài trợ và chặn hơn 45 URL quảng cáo/telemetry. |
+| `Hide my Seen status` | On | Chặn gửi trạng thái "Đã xem" cho cả chat 1-1 và nhóm mà vẫn giữ trạng thái chờ (tắt đi mở lại chat sẽ báo đã xem chuẩn), kèm nút bật/tắt nhanh trên thanh tiêu đề Tin nhắn. |
+| `Hide zStyle OA` | On | Ẩn Official Account `zStyle` (`364948542`) khỏi danh sách Tin nhắn với nút bật/tắt trực tiếp. |
+| `Hide Media Box & Business Box` | On | Cho phép ẩn Media Box và Business Box trong Tin nhắn với nút bật/tắt trực tiếp. |
+| `Hide bottom bar tabs` | On | Cho phép ẩn các tab Danh bạ, Khám phá và Nhật ký ở thanh điều hướng dưới cùng. |
+| `Hide Zalo Video and Newsfeed cards` | On | Vô hiệu hóa tab/tự động mở Zalo Video và thu gọn các thẻ gợi ý OA/video trên Bảng tin. |
+
 <!-- PATCHES_END -->
 
-## Standalone vs Companion Mode
+## Chế độ Độc lập (Standalone) vs Kết hợp (Companion)
 
-You can run this bundle **standalone** (all defaults checked) or **stacked as a companion** alongside [Nezumi-2711/morphe-patches](https://github.com/Nezumi-2711/morphe-patches) when both target the same Zalo version:
+Bạn có thể dùng bộ patch này **độc lập** (giữ nguyên mặc định) hoặc **kết hợp** cùng [Nezumi-2711/morphe-patches](https://github.com/Nezumi-2711/morphe-patches) khi cùng nhắm tới một phiên bản Zalo:
 
-| Scenario | Patches to Keep Checked | Patches to Uncheck |
+| Trường hợp | Patch nên giữ | Patch nên bỏ chọn |
 | --- | --- | --- |
-| **Standalone (`26.11.01`–`26.11.02`)** | All 8 patches | None |
-| **Companion with `Nezumi-2711`** | `Zalo Tweaks settings`, `Remove ads and telemetry`, `Hide zStyle OA`, `Hide bottom bar tabs`, `Hide Zalo Video and Newsfeed cards`, and optionally `Hide my Seen status` | `Bypass native signature check`, `Hide Media Box & Business Box` (and `Hide my Seen status` if using Nezumi's read-receipt patch instead) |
+| **Độc lập (`26.11.01`–`26.11.02`)** | Cả 8 patch | Không có |
+| **Kết hợp với `Nezumi-2711`** | `Zalo Tweaks settings`, `Remove ads and telemetry`, `Hide zStyle OA`, `Hide bottom bar tabs`, `Hide Zalo Video and Newsfeed cards`, và tùy chọn `Hide my Seen status` | `Bypass native signature check`, `Hide Media Box & Business Box` (và bỏ `Hide my Seen status` nếu dùng patch ẩn đã xem của Nezumi) |
 
-No patch depends on `Bypass native signature check`, so unchecking it for companion stacking works cleanly.
+Không có patch nào phụ thuộc vào `Bypass native signature check`, nên việc bỏ chọn nó khi dùng chế độ kết hợp hoạt động hoàn toàn bình thường.
 
-## Build & Local Patching
+## Lưu ý sao lưu & cập nhật
 
-Build `patches-1.0.0.mpp` (requires JDK 17 for Gradle/AGP and `GITHUB_ACTOR` / `GITHUB_TOKEN` with `read:packages` for Morphe's GitHub Maven registry):
+- Luôn giữ cùng một khóa ký (`keystore`) khi cập nhật đè bản Zalo đã patch. Nếu đổi khóa ký khác, Android sẽ buộc gỡ cài đặt bản cũ và làm mất toàn bộ lịch sử tin nhắn lưu trên máy.
+
+## Tự build & patch trên máy
+
+Build `patches-1.0.0.mpp` (cần JDK 17 cho Gradle/AGP và `GITHUB_ACTOR` / `GITHUB_TOKEN` có quyền `read:packages` để tải từ GitHub Maven registry của Morphe):
 
 ```bash
 JAVA_HOME=/usr/lib/jvm/java-17-openjdk ./gradlew build generatePatchesList
 ```
 
-Patch a stock Zalo `26.11.02` XAPK using Morphe Desktop:
+Patch file Zalo gốc bằng Morphe Desktop:
 
 ```bash
 java -jar morphe-desktop-all.jar patch \
@@ -52,9 +78,9 @@ java -jar morphe-desktop-all.jar patch \
   Zalo_26.11.02.xapk
 ```
 
-## Credits
+## Ghi nhận
 
-Licensed under the GNU General Public License v3.0 ([LICENSE](LICENSE)).
+Phát hành theo giấy phép GNU General Public License v3.0 ([LICENSE](LICENSE)).
 
-- ELF64/AArch64 signer-failure byte-pattern scan, `itemPrivacy` Settings anchor, `SeenAck` delivery-ACK `seen` clamp idea, `MediaBox`/`BizBox` fingerprint pattern, and 6 Zalo Video ad-fetch/parser/Zinstant ad-route fingerprints adapted from [Nezumi-2711/morphe-patches](https://github.com/Nezumi-2711/morphe-patches) (`GPL-3.0`).
-- Upstream template and `morphe-patcher` framework by MorpheApp ([NOTICE](NOTICE)).
+- Kỹ thuật quét mẫu byte kiểm tra chữ ký ELF64/AArch64, neo `itemPrivacy` trong Cài đặt, ý tưởng chặn cờ `seen` trong gói `SeenAck`, mẫu nhận diện `MediaBox`/`BizBox` và 6 mẫu nhận diện quảng cáo Zalo Video/Zinstant được tham khảo và điều chỉnh từ [Nezumi-2711/morphe-patches](https://github.com/Nezumi-2711/morphe-patches) (`GPL-3.0`).
+- Template gốc và framework `morphe-patcher` thuộc về MorpheApp ([NOTICE](NOTICE)).
