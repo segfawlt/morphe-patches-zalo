@@ -1,10 +1,8 @@
-# Bản vá Zalo (Morphe)
-
-Bộ mod giúp Zalo (`com.zing.zalo`) sạch quảng cáo, bảo vệ quyền riêng tư và gọn giao diện, dùng với Morphe.
+# Zalo Patch (Morphe)
 
 [![Add to Morphe](.github/assets/add-to-morphe.svg)](https://github.com/segfawlt/morphe-patches-zalo)
 
-- **Phiên bản hỗ trợ:** Zalo `26.11.01` (`261101901`) và `26.11.02` (`261102901`) (`XAPK`/`APKM`, `arm64-v8a`)
+**Phiên bản hỗ trợ:** Zalo `26.11.01` (`261101901`) và `26.11.02` (`261102901`) (`XAPK`/`APKM`, `arm64-v8a`)
 
 ## Tính năng nổi bật
 
