@@ -16,19 +16,11 @@ https://github.com/segfawlt/morphe-patches-zalo
 ## Patches
 
 <!-- PATCHES_START -->
-<!-- Generated patch summary block; see below for Standalone vs Companion usage. -->
+> **[v1.0.0](https://github.com/segfawlt/morphe-patches-zalo/releases/tag/v1.0.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**8 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
-| Patch | Default | Purpose |
-| --- | --- | --- |
-| `Bypass native signature check` | On | Scans `libnative_utils.so` (AArch64) to neutralize native signature verification and `System.exit` tamper exit. |
-| `Zalo Tweaks settings` | On | Injects a bilingual (Vietnamese/English) settings menu anchored near Privacy inside Zalo Settings. |
-| `Remove ads and telemetry` | On | Disables ad loaders, Crashlytics/analytics/QoS sinks, sponsored feed items, and blackholes 45+ ad/telemetry URLs. |
-| `Hide my Seen status` | On | Blocks outgoing read receipts for 1-on-1 and group chats while keeping pending state intact (guarding `TouchListView.dispatchDraw`, direct seen ACKs, delivery-ACK `seen` flags, and reaction seen packets) so toggling off marks "Đã xem" cleanly on re-open, with a quick eye toggle in the Messages top bar. |
-| `Hide zStyle OA` | On | Hides the `zStyle` Official Account (`364948542`) from Messages with a live toggle. |
-| `Hide Media Box & Business Box` | On | Allows hiding Media Box and Business Box in Messages with a live toggle. |
-| `Hide bottom bar tabs` | On | Allows hiding Contacts, Discovery, and Timeline tabs in the bottom navigation bar. |
-| `Hide Zalo Video and Newsfeed cards` | On | Disables the Zalo Video tab/auto-open and collapses suggested-OA and Newsfeed video cards. |
-
+| # | App | Patches | Version | Package |
+|---|---|---|---|---|
+| 1 | [**Zalo**](PATCHES.md#zalo-comzingzalo) | 8 | `26.11.02`, `26.11.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
 <!-- PATCHES_END -->
 
 ## Standalone vs Companion Mode
