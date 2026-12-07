@@ -132,3 +132,6 @@ node_modules/
 # Ignore IDEA files
 .idea/
 local.properties
+
+# Keep CI workflows locally without running on GitHub
+.github/workflows/
