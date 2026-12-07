@@ -77,7 +77,7 @@ java -jar morphe-desktop-all.jar patch \
   Zalo_26.11.02.xapk
 ```
 
-## Ghi nhận
+## License
 
 GPL v3.0 ([LICENSE](LICENSE)).
 
