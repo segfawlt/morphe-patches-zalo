@@ -2,6 +2,8 @@
 
 Bộ mod giúp Zalo (`com.zing.zalo`) sạch quảng cáo, bảo vệ quyền riêng tư và gọn giao diện, dùng với Morphe.
 
+[![Add to Morphe](.github/assets/add-to-morphe.svg)](https://github.com/segfawlt/morphe-patches-zalo)
+
 - **Phiên bản hỗ trợ:** Zalo `26.11.01` (`261101901`) và `26.11.02` (`261102901`) (`XAPK`/`APKM`, `arm64-v8a`)
 
 ## Tính năng nổi bật
@@ -15,10 +17,6 @@ Bộ mod giúp Zalo (`com.zing.zalo`) sạch quảng cáo, bảo vệ quyền ri
 | **Ẩn Zalo Video & thẻ gợi ý** | Tắt tab/tự mở Zalo Video và thu gọn thẻ video/gợi ý OA trên Bảng tin | Tùy chỉnh Zalo | Khởi động lại / Ngay lập tức |
 | **Chặn quảng cáo & telemetry** | Tắt tải quảng cáo, thẻ tài trợ, Crashlytics/analytics/QoS và chặn hơn 45 tên miền quảng cáo | Luôn bật | Luôn bật |
 | **Vượt kiểm tra chữ ký gốc** | Cho phép cài APK đã ký lại mà không bị thoát do kiểm tra toàn vẹn | Luôn bật | Luôn bật |
-
-## Thêm nguồn Patch vào Morphe
-
-[![Add to Morphe](.github/assets/add-to-morphe.svg)](https://github.com/segfawlt/morphe-patches-zalo)
 
 Thêm URL kho lưu trữ này vào Morphe Manager hoặc tự build trên máy:
 
