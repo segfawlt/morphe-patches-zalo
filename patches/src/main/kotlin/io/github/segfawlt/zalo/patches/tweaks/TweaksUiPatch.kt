@@ -3,6 +3,7 @@ package io.github.segfawlt.zalo.patches.tweaks
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
@@ -21,9 +22,14 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import io.github.segfawlt.zalo.patches.messages.messagesListBuilderFingerprint
 import io.github.segfawlt.zalo.patches.messages.messagesListRebuildFingerprint
 import io.github.segfawlt.zalo.patches.shared.Constants.COMPATIBILITY_ZALO
+import java.util.jar.Manifest
 
 private const val TWEAKS_CLASS = "Lcom/zing/zalo/patch/ZaloTweaks;"
 private const val UI_CLASS = "Lcom/zing/zalo/patch/ZaloTweaksUI;"
+private const val BUILD_INFO_CLASS = "Lcom/zing/zalo/patch/ZaloBuildInfo;"
+private const val BUG_LOG_CLASS = "Lcom/zing/zalo/patch/ZaloBugLog;"
+private const val UPDATE_CHECKER_CLASS = "Lcom/zing/zalo/patch/ZaloUpdateChecker;"
+private const val MAIN_APPLICATION_CLASS = "Lcom/zing/zalo/MainApplication;"
 
 private val settingV2InitFingerprint = Fingerprint(
     definingClass = "Lcom/zing/zalo/ui/settings/SettingV2View;",
@@ -44,7 +50,7 @@ private val settingV2InitFingerprint = Fingerprint(
 @Suppress("unused")
 val tweaksUiPatch = patch(
     name = "Zalo Tweaks settings",
-    description = "Adds the 'Zalo Tweaks' / 'Tùy chỉnh Zalo' menu inside Zalo Settings.",
+    description = "Adds the 'Zalo Tweaks' / 'Tùy chỉnh Zalo' menu inside Zalo Settings, with update checker, restart prompt, and bug log export.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_ZALO)
@@ -120,5 +126,70 @@ val tweaksUiPatch = patch(
             """.trimIndent(),
             ExternalLabel("tweaks_skip_refresh", origFirst),
         )
+
+        // Bake bundle version into ZaloBuildInfo.version().
+        val version = resolveBundleVersion().replace("\\", "\\\\").replace("\"", "\\\"")
+        val buildInfoCls = mutableClassDefBy(BUILD_INFO_CLASS)
+        val versionMethod = buildInfoCls.methods.singleOrNull { m ->
+            m.name == "version" && m.parameters.isEmpty() && m.returnType == "Ljava/lang/String;"
+        } ?: throw PatchException("Missing $BUILD_INFO_CLASS->version()Ljava/lang/String;")
+        versionMethod.addInstructions(
+            0,
+            """
+                const-string v0, "$version"
+                return-object v0
+            """.trimIndent(),
+        )
+
+        // Install bug log and update checker right after MainApplication.attachBaseContext super call.
+        val mainAppCls = mutableClassDefBy(MAIN_APPLICATION_CLASS)
+        val attachMethod = mainAppCls.methods.singleOrNull { m ->
+            m.name == "attachBaseContext" &&
+                m.parameterTypes == listOf("Landroid/content/Context;") &&
+                m.returnType == "V"
+        } ?: throw PatchException("Missing $MAIN_APPLICATION_CLASS->attachBaseContext(Context)V")
+        val attachInsns = attachMethod.instructions
+        val superIndex = attachInsns.indexOfFirst { insn ->
+            insn.opcode == Opcode.INVOKE_SUPER &&
+                ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.name == "attachBaseContext"
+        }
+        if (superIndex < 0) {
+            throw PatchException("Missing invoke-super attachBaseContext in $MAIN_APPLICATION_CLASS")
+        }
+        val bugLogInstallCall = "$BUG_LOG_CLASS->install(Landroid/content/Context;)V"
+        val updateInstallCall = "$UPDATE_CHECKER_CLASS->install(Landroid/content/Context;)V"
+        val hasBugLogInstall = attachInsns.any {
+            (it as? ReferenceInstruction)?.reference?.toString() == bugLogInstallCall
+        }
+        val hasUpdateInstall = attachInsns.any {
+            (it as? ReferenceInstruction)?.reference?.toString() == updateInstallCall
+        }
+        val startupCalls = buildString {
+            if (!hasBugLogInstall) {
+                append("invoke-static {p0}, $bugLogInstallCall\n")
+            }
+            if (!hasUpdateInstall) {
+                append("invoke-static {p0}, $updateInstallCall\n")
+            }
+        }.trimEnd()
+        if (startupCalls.isNotEmpty()) {
+            attachMethod.addInstructions(superIndex + 1, startupCalls)
+        }
     }
 }
+
+private fun resolveBundleVersion(): String = runCatching {
+    val loader = TweaksUiPatchMarker::class.java.classLoader ?: return@runCatching null
+    loader.getResources("META-INF/MANIFEST.MF").toList().firstNotNullOfOrNull { url ->
+        url.openStream().use { stream ->
+            val attrs = Manifest(stream).mainAttributes
+            if (attrs.getValue("Name") == "Zalo Tweaks Patches") {
+                attrs.getValue("Version")
+            } else {
+                null
+            }
+        }
+    }
+}.getOrNull()?.takeIf { it.isNotBlank() } ?: "1.0.0"
+
+private object TweaksUiPatchMarker

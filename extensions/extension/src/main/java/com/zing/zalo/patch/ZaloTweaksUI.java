@@ -2,6 +2,7 @@ package com.zing.zalo.patch;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -16,9 +17,9 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -35,6 +36,7 @@ import android.widget.Toast;
 import com.zing.zalo.ui.settings.widget.ListItemSetting;
 import java.lang.ref.WeakReference;
 import java.util.Locale;
+import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class ZaloTweaksUI {
@@ -75,7 +77,7 @@ public final class ZaloTweaksUI {
                 container.addView(row);
             }
         } catch (Throwable t) {
-            Log.e("ZaloTweaks", "attachNearPrivacy failed", t);
+            ZaloBugLog.e("ZaloTweaksUI", "attachNearPrivacy failed", t);
         }
     }
 
@@ -108,7 +110,8 @@ public final class ZaloTweaksUI {
             int insertIdx = Math.max(0, container.getChildCount() - 2);
             container.addView(row, insertIdx);
             container.addView(spacer, insertIdx + 1);
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            ZaloBugLog.e("ZaloTweaksUI", "attachToSettings failed", t);
         }
     }
 
@@ -143,11 +146,14 @@ public final class ZaloTweaksUI {
         try {
             showTweaksDialogInternal(ctx);
         } catch (Throwable t) {
-            Log.e("ZaloTweaks", "showTweaksDialog failed", t);
+            ZaloBugLog.e("ZaloTweaksUI", "showTweaksDialog failed", t);
         }
     }
 
     private static void showTweaksDialogInternal(final Context ctx) {
+        // Ensure startup values are tracked before taking the open snapshot.
+        ZaloTweaks.hideContactsTab();
+        final Map<String, Boolean> openSnapshot = ZaloRestartTracker.snapshot();
         final boolean vi = isVietnamese(ctx);
         final boolean dark = isDarkMode(ctx);
         final int bgColor = dark ? 0xFF121212 : 0xFFFFFFFF;
@@ -159,6 +165,33 @@ public final class ZaloTweaksUI {
 
         final Dialog dialog = new Dialog(ctx);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        final Runnable closeWithRestartPrompt = new Runnable() {
+            @Override
+            public void run() {
+                if (ZaloRestartTracker.changedSince(openSnapshot)) {
+                    ZaloRestartTracker.showConfirmDialog(ctx, dark, new Runnable() {
+                        @Override
+                        public void run() {
+                            dialog.dismiss();
+                        }
+                    });
+                } else {
+                    dialog.dismiss();
+                }
+            }
+        };
+
+        dialog.setOnKeyListener(new DialogInterface.OnKeyListener() {
+            @Override
+            public boolean onKey(DialogInterface d, int keyCode, KeyEvent event) {
+                if (keyCode == KeyEvent.KEYCODE_BACK && event != null && event.getAction() == KeyEvent.ACTION_UP) {
+                    closeWithRestartPrompt.run();
+                    return true;
+                }
+                return false;
+            }
+        });
 
         LinearLayout root = new LinearLayout(ctx);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -188,7 +221,7 @@ public final class ZaloTweaksUI {
         backBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                dialog.dismiss();
+                closeWithRestartPrompt.run();
             }
         });
         topBar.addView(backBtn);
@@ -204,7 +237,7 @@ public final class ZaloTweaksUI {
         root.addView(topBar);
         root.addView(makeHairline(ctx, borderColor));
 
-        // Footer notice + Restart button (declared before switches so callbacks can reveal notice)
+        // Footer notice + Restart button (declared before switches so callbacks can toggle notice)
         final TextView restartNotice = new TextView(ctx);
         restartNotice.setText(vi
             ? "Khởi động lại Zalo để áp dụng thay đổi tab hoặc video."
@@ -212,7 +245,7 @@ public final class ZaloTweaksUI {
         restartNotice.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         restartNotice.setTextColor(accentBlue);
         restartNotice.setPadding(0, 0, 0, dp(ctx, 8f));
-        restartNotice.setVisibility(View.GONE);
+        restartNotice.setVisibility(ZaloRestartTracker.anyPending() ? View.VISIBLE : View.GONE);
 
         // Scrollable content
         ScrollView scroll = new ScrollView(ctx);
@@ -360,6 +393,79 @@ public final class ZaloTweaksUI {
             false,
             restartNotice
         ));
+        content.addView(makeSectionDivider(ctx, dividerColor));
+
+        // Section 5: Updates & Debugging
+        final String bundleVersion = ZaloBuildInfo.version();
+        content.addView(makeSectionHeader(
+            ctx,
+            vi ? "Cập nhật & Gỡ lỗi" : "Updates & Debugging",
+            null,
+            accentBlue,
+            mutedColor
+        ));
+        content.addView(makeCustomToggleRow(
+            ctx,
+            vi ? "Thông báo bản vá mới" : "New patch notifications",
+            vi ? "Tự động kiểm tra mỗi 24 giờ" : "Auto-check every 24 hours",
+            ZaloUpdateChecker.isAutoCheckEnabled(ctx),
+            true,
+            new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    ZaloUpdateChecker.setAutoCheckEnabled(buttonView.getContext(), isChecked);
+                }
+            }
+        ));
+        content.addView(makeActionRow(
+            ctx,
+            vi ? "Kiểm tra cập nhật ngay" : "Check for updates now",
+            vi ? "Phiên bản hiện tại: v" + bundleVersion : "Current version: v" + bundleVersion,
+            true,
+            new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    ZaloUpdateChecker.checkNow(v.getContext());
+                }
+            }
+        ));
+        content.addView(makeCustomToggleRow(
+            ctx,
+            vi ? "Ghi nhật ký lỗi" : "Enable bug log",
+            vi ? "Chỉ lưu lỗi và sự cố cục bộ, không chứa tin nhắn" : "Stores errors and crashes locally, no chat data",
+            ZaloBugLog.isEnabled(ctx),
+            true,
+            new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    ZaloBugLog.setEnabled(buttonView.getContext(), isChecked);
+                }
+            }
+        ));
+        content.addView(makeActionRow(
+            ctx,
+            vi ? "Xuất nhật ký lỗi" : "Export bug log",
+            null,
+            true,
+            new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    ZaloBugLog.exportLog(v.getContext());
+                }
+            }
+        ));
+        content.addView(makeActionRow(
+            ctx,
+            vi ? "Xóa nhật ký lỗi" : "Clear bug log",
+            null,
+            false,
+            new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    ZaloBugLog.clearLog(v.getContext());
+                }
+            }
+        ));
 
         scroll.addView(content);
         root.addView(scroll);
@@ -368,20 +474,18 @@ public final class ZaloTweaksUI {
         root.addView(makeHairline(ctx, borderColor));
         LinearLayout footer = new LinearLayout(ctx);
         footer.setOrientation(LinearLayout.VERTICAL);
-        footer.setPadding(dp(ctx, 16f), dp(ctx, 12f), dp(ctx, 16f), dp(ctx, 16f));
+        footer.setPadding(dp(ctx, 16f), dp(ctx, 12f), dp(ctx, 16f), dp(ctx, 14f));
         footer.setBackgroundColor(bgColor);
         footer.addView(restartNotice);
 
-        Button restartBtn = new Button(ctx);
-        restartBtn.setText(vi ? "Khởi động lại Zalo" : "Restart Zalo");
-        restartBtn.setAllCaps(false);
+        Button restartBtn = makeRoundedButton(
+            ctx,
+            vi ? "Khởi động lại Zalo" : "Restart Zalo",
+            accentBlue,
+            Color.WHITE,
+            24f
+        );
         restartBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        restartBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        restartBtn.setTextColor(Color.WHITE);
-        GradientDrawable btnBg = new GradientDrawable();
-        btnBg.setColor(accentBlue);
-        btnBg.setCornerRadius(dp(ctx, 24f));
-        restartBtn.setBackground(btnBg);
         restartBtn.setLayoutParams(new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             dp(ctx, 44f)
@@ -390,10 +494,19 @@ public final class ZaloTweaksUI {
             @Override
             public void onClick(View v) {
                 dialog.dismiss();
-                ZaloTweaks.restartApp(ctx);
+                ZaloTweaks.restartApp(v.getContext());
             }
         });
         footer.addView(restartBtn);
+
+        TextView versionLabel = new TextView(ctx);
+        versionLabel.setText("Zalo Tweaks v" + bundleVersion);
+        versionLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        versionLabel.setTextColor(mutedColor);
+        versionLabel.setGravity(Gravity.CENTER);
+        versionLabel.setPadding(0, dp(ctx, 8f), 0, 0);
+        footer.addView(versionLabel);
+
         root.addView(footer);
 
         dialog.setContentView(root);
@@ -439,6 +552,35 @@ public final class ZaloTweaksUI {
         boolean showDivider,
         final TextView restartNotice
     ) {
+        return makeCustomToggleRow(
+            ctx,
+            title,
+            subtitle,
+            ZaloTweaks.get(key),
+            showDivider,
+            new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    ZaloTweaks.set(ctx, key, isChecked);
+                    if (liveRefresh) {
+                        ZaloTweaks.refreshMessagesList();
+                    }
+                    if (restartNotice != null) {
+                        restartNotice.setVisibility(ZaloRestartTracker.anyPending() ? View.VISIBLE : View.GONE);
+                    }
+                }
+            }
+        );
+    }
+
+    private static ListItemSetting makeCustomToggleRow(
+        Context ctx,
+        String title,
+        String subtitle,
+        boolean checked,
+        boolean showDivider,
+        CompoundButton.OnCheckedChangeListener listener
+    ) {
         ListItemSetting item = new ListItemSetting(ctx);
         item.onFinishInflate();
         item.setLayoutParams(new LinearLayout.LayoutParams(
@@ -450,21 +592,50 @@ public final class ZaloTweaksUI {
             item.setSubtitle(subtitle);
         }
         item.setShowChevronRight(false);
-        item.setSwitch(ZaloTweaks.get(key));
+        item.setSwitch(checked);
         item.x(showDivider);
-        item.setCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                ZaloTweaks.set(ctx, key, isChecked);
-                if (liveRefresh) {
-                    ZaloTweaks.refreshMessagesList();
-                }
-                if (needsRestart && restartNotice != null) {
-                    restartNotice.setVisibility(View.VISIBLE);
-                }
-            }
-        });
+        item.setCheckedChangeListener(listener);
         return item;
+    }
+
+    private static ListItemSetting makeActionRow(
+        Context ctx,
+        String title,
+        String subtitle,
+        boolean showDivider,
+        View.OnClickListener onClick
+    ) {
+        ListItemSetting item = new ListItemSetting(ctx);
+        item.onFinishInflate();
+        item.setLayoutParams(new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+        item.setTitle(title);
+        if (subtitle != null) {
+            item.setSubtitle(subtitle);
+        }
+        item.setShowChevronRight(true);
+        item.x(showDivider);
+        item.setOnClickListener(onClick);
+        return item;
+    }
+
+    static Button makeRoundedButton(Context ctx, String label, int bgColor, int fgColor, float radiusDp) {
+        Button b = new Button(ctx);
+        b.setText(label);
+        b.setAllCaps(false);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTextColor(fgColor);
+        b.setPadding(dp(ctx, 14f), 0, dp(ctx, 14f), 0);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(bgColor);
+        gd.setCornerRadius(dp(ctx, radiusDp));
+        b.setBackground(gd);
+        return b;
     }
 
     private static View makeSectionDivider(Context ctx, int color) {
@@ -544,7 +715,7 @@ public final class ZaloTweaksUI {
 
             menu.addView(btn, 0);
         } catch (Throwable t) {
-            Log.e("ZaloTweaks", "attachSeenQuickToggle failed", t);
+            ZaloBugLog.e("ZaloTweaksUI", "attachSeenQuickToggle failed", t);
         }
     }
 
@@ -664,7 +835,7 @@ public final class ZaloTweaksUI {
         }
     }
 
-    private static boolean isVietnamese(Context ctx) {
+    static boolean isVietnamese(Context ctx) {
         if (ctx != null) {
             try {
                 Configuration cfg = ctx.getResources().getConfiguration();
@@ -680,7 +851,7 @@ public final class ZaloTweaksUI {
         return "vi".equalsIgnoreCase(Locale.getDefault().getLanguage());
     }
 
-    private static boolean isDarkMode(Context ctx) {
+    static boolean isDarkMode(Context ctx) {
         int night = ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         return night == Configuration.UI_MODE_NIGHT_YES;
     }
@@ -738,7 +909,7 @@ public final class ZaloTweaksUI {
         }
     }
 
-    private static int dp(Context ctx, float dpValue) {
+    static int dp(Context ctx, float dpValue) {
         return Math.round(dpValue * ctx.getResources().getDisplayMetrics().density);
     }
 }

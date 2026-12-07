@@ -1,5 +1,7 @@
 package com.zing.zalo.patch;
 
+import android.app.Activity;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -55,6 +57,10 @@ public final class ZaloTweaks {
             sHideZaloVideo = prefs.getBoolean(KEY_HIDE_ZALO_VIDEO, true);
             sHideFeedCards = prefs.getBoolean(KEY_HIDE_FEED_CARDS, true);
             sHideMySeen = prefs.getBoolean(KEY_HIDE_MY_SEEN, false);
+            ZaloRestartTracker.track(KEY_HIDE_TAB_CONTACTS, sHideTabContacts);
+            ZaloRestartTracker.track(KEY_HIDE_TAB_DISCOVERY, sHideTabDiscovery);
+            ZaloRestartTracker.track(KEY_HIDE_TAB_TIMELINE, sHideTabTimeline);
+            ZaloRestartTracker.track(KEY_HIDE_ZALO_VIDEO, sHideZaloVideo);
             loaded = true;
         }
     }
@@ -139,6 +145,7 @@ public final class ZaloTweaks {
         } else if (KEY_HIDE_MY_SEEN.equals(key)) {
             sHideMySeen = value;
         }
+        ZaloRestartTracker.changed(key, value);
 
         Context appCtx = ctx != null ? ctx.getApplicationContext() : null;
         if (appCtx == null) {
@@ -168,14 +175,32 @@ public final class ZaloTweaks {
         if (ctx == null) {
             return;
         }
+        Activity activity = ZaloRestartTracker.activityOf(ctx);
+        Context starter = activity != null ? activity : ctx.getApplicationContext();
+        if (starter == null) {
+            starter = ctx;
+        }
         try {
-            Intent launch = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
-            if (launch != null) {
-                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                ctx.startActivity(launch);
-            }
+            starter.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().commit();
         } catch (Throwable ignored) {
         }
+        ZaloBugLog.i("ZaloTweaks", "restart requested by user");
+        try {
+            Intent launch = starter.getPackageManager().getLaunchIntentForPackage(starter.getPackageName());
+            ComponentName component = launch != null ? launch.getComponent() : null;
+            if (component != null) {
+                starter.startActivity(Intent.makeRestartActivityTask(component));
+            } else if (launch != null) {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                starter.startActivity(launch);
+            }
+            if (activity != null) {
+                activity.finishAffinity();
+            }
+        } catch (Throwable t) {
+            ZaloBugLog.e("ZaloTweaks", "restartApp failed", t);
+        }
         Process.killProcess(Process.myPid());
+        System.exit(0);
     }
 }

@@ -32,7 +32,7 @@ https://github.com/segfawlt/morphe-patches-zalo
 | Patch | Default | Tác dụng |
 | --- | --- | --- |
 | `Bypass native signature check` | On | Quét `libnative_utils.so` (AArch64) để vô hiệu hóa kiểm tra chữ ký gốc và lệnh thoát `System.exit`. |
-| `Zalo Tweaks settings` | On | Thêm mục **Tùy chỉnh Zalo** (song ngữ Việt/Anh) ngay cạnh mục Quyền riêng tư trong Cài đặt Zalo. |
+| `Zalo Tweaks settings` | On | Thêm mục **Tùy chỉnh Zalo** (song ngữ Việt/Anh) ngay cạnh mục Quyền riêng tư trong Cài đặt Zalo, kèm kiểm tra cập nhật, nhắc khởi động lại thông minh và xuất nhật ký lỗi. |
 | `Remove ads and telemetry` | On | Tắt trình tải quảng cáo, Crashlytics/analytics/QoS, thẻ tài trợ và chặn hơn 45 URL quảng cáo/telemetry. |
 | `Hide my Seen status` | On | Chặn gửi trạng thái "Đã xem" cho cả chat 1-1 và nhóm mà vẫn giữ trạng thái chờ (tắt đi mở lại chat sẽ báo đã xem chuẩn), kèm nút bật/tắt nhanh trên thanh tiêu đề Tin nhắn. |
 | `Hide zStyle OA` | On | Ẩn Official Account `zStyle` (`364948542`) khỏi danh sách Tin nhắn với nút bật/tắt trực tiếp. |

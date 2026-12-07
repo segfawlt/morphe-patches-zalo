@@ -270,7 +270,7 @@
     },
     {
       "name": "Zalo Tweaks settings",
-      "description": "Adds the 'Zalo Tweaks' / 'Tùy chỉnh Zalo' menu inside Zalo Settings.",
+      "description": "Adds the 'Zalo Tweaks' / 'Tùy chỉnh Zalo' menu inside Zalo Settings, with update checker, restart prompt, and bug log export.",
       "default": true,
       "category": null,
       "compatiblePackages": [
