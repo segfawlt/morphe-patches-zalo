@@ -1,9 +1,8 @@
-# Zalo Tweaks Patches
+# Bản vá Zalo (Morphe)
 
-Bộ patch giúp Zalo (`com.zing.zalo`) sạch quảng cáo, bảo vệ quyền riêng tư và gọn giao diện, dùng với Morphe.
+Bộ mod giúp Zalo (`com.zing.zalo`) sạch quảng cáo, bảo vệ quyền riêng tư và gọn giao diện, dùng với Morphe.
 
-- **Phiên bản hỗ trợ:** Zalo `26.11.01` (`261101901`) và `26.11.02` (`261102901`) (`XAPK`/`APKM`, `arm64-v8a`) — cả 8 patch đều dùng nhận diện cấu trúc/chuỗi, an toàn qua các bản cập nhật.
-- **Giấy phép:** [GPL-3.0](LICENSE)
+- **Phiên bản hỗ trợ:** Zalo `26.11.01` (`261101901`) và `26.11.02` (`261102901`) (`XAPK`/`APKM`, `arm64-v8a`)
 
 ## Tính năng nổi bật
 
@@ -80,7 +79,7 @@ java -jar morphe-desktop-all.jar patch \
 
 ## Ghi nhận
 
-Phát hành theo giấy phép GNU General Public License v3.0 ([LICENSE](LICENSE)).
+GPL v3.0 ([LICENSE](LICENSE)).
 
 - Kỹ thuật quét mẫu byte kiểm tra chữ ký ELF64/AArch64, neo `itemPrivacy` trong Cài đặt, ý tưởng chặn cờ `seen` trong gói `SeenAck`, mẫu nhận diện `MediaBox`/`BizBox` và 6 mẫu nhận diện quảng cáo Zalo Video/Zinstant được tham khảo và điều chỉnh từ [Nezumi-2711/morphe-patches](https://github.com/Nezumi-2711/morphe-patches) (`GPL-3.0`).
 - Template gốc và framework `morphe-patcher` thuộc về MorpheApp ([NOTICE](NOTICE)).
