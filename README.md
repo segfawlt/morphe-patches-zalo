@@ -8,15 +8,15 @@ Bộ mod giúp Zalo (`com.zing.zalo`) sạch quảng cáo, bảo vệ quyền ri
 
 ## Tính năng nổi bật
 
-| Tính năng | Tác dụng | Nơi bật/tắt | Hiệu lực |
-| --- | --- | --- | --- |
-| **Ẩn trạng thái Đã xem** | Chặn gửi "Đã xem" (chat 1-1 & nhóm), khi tắt sẽ tự đánh dấu đã xem lúc mở lại chat | Biểu tượng mắt trên thanh tiêu đề hoặc Tùy chỉnh Zalo | Ngay lập tức |
-| **Ẩn zStyle OA** | Ẩn tài khoản chính thức `zStyle` khỏi danh sách Tin nhắn | Tùy chỉnh Zalo | Ngay lập tức |
-| **Ẩn Media Box & Business Box** | Ẩn Media Box và Business Box khỏi danh sách Tin nhắn | Tùy chỉnh Zalo | Ngay lập tức |
-| **Ẩn các tab thanh dưới** | Ẩn tab Danh bạ, Khám phá và Nhật ký | Tùy chỉnh Zalo | Khởi động lại app |
-| **Ẩn Zalo Video & thẻ gợi ý** | Tắt tab/tự mở Zalo Video và thu gọn thẻ video/gợi ý OA trên Bảng tin | Tùy chỉnh Zalo | Khởi động lại / Ngay lập tức |
-| **Chặn quảng cáo & telemetry** | Tắt tải quảng cáo, thẻ tài trợ, Crashlytics/analytics/QoS và chặn hơn 45 tên miền quảng cáo | Luôn bật | Luôn bật |
-| **Vượt kiểm tra chữ ký gốc** | Cho phép cài APK đã ký lại mà không bị thoát do kiểm tra toàn vẹn | Luôn bật | Luôn bật |
+| Tính năng | Tác dụng |
+| --- | --- |
+| **Ẩn trạng thái Đã xem** | Chặn gửi "Đã xem" (có nút bật/tắt nhanh chế độ chặn gửi đã xem ngay trên thanh tiêu đề Tin nhắn) |
+| **Ẩn zStyle OA** | Ẩn tài khoản chính thức `zStyle` khỏi danh sách Tin nhắn |
+| **Ẩn Media Box & Business Box** | Ẩn Media Box và Business Box khỏi danh sách Tin nhắn |
+| **Ẩn các tab thanh dưới** | Ẩn tab Danh bạ, Khám phá và Nhật ký |
+| **Ẩn Zalo Video & thẻ gợi ý** | Tắt tab/tự mở Zalo Video và thu gọn thẻ video/gợi ý OA trên Bảng tin |
+| **Chặn quảng cáo & telemetry** | Tắt tải quảng cáo, thẻ tài trợ, Crashlytics/analytics/QoS và chặn hơn 45 tên miền quảng cáo |
+| **Vượt kiểm tra chữ ký gốc** | Cho phép cài APK đã ký lại mà không bị thoát do kiểm tra toàn vẹn |
 
 Thêm URL kho lưu trữ này vào Morphe Manager hoặc tự build trên máy:
 
