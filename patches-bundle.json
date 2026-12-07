@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-07T15:42:57",
-  "description": "## 1.0.0 (2026-12-07)\n\n### ✨ New Features\n\n* add version-safe Zalo Tweaks patch bundle ([c69a9cd](https://github.com/segfawlt/morphe-patches-zalo/commit/c69a9cd617f706d4c24538716a291429dd344a27))",
-  "download_url": "https://github.com/segfawlt/morphe-patches-zalo/releases/download/v1.0.0/patches-1.0.0.mpp",
+  "created_at": "2026-12-08T01:17:00",
+  "description": "## 1.1.0 (2026-12-08)\n\n### ✨ New Features\n\n* add update checker, smart restart prompt, and bug log export to Zalo Tweaks settings",
+  "download_url": "https://github.com/segfawlt/morphe-patches-zalo/releases/download/v1.1.0/patches-1.1.0.mpp",
   "signature_download_url": "",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
