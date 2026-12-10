@@ -79,6 +79,44 @@
       "options": []
     },
     {
+      "name": "Hide Me tab promo items",
+      "description": "Allows hiding zBusiness, zCloud, and zStyle entries from the Me tab.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": "XAPK",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.11.02",
+              "versionCodes": {
+                "ARM64_V8A": 261102901
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "26.11.01",
+              "versionCodes": {
+                "ARM64_V8A": 261101901
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide Media Box & Business Box",
       "description": "Allows hiding Media Box and Business Box from the Messages list.",
       "default": true,
